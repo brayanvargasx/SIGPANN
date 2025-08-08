@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pan de Dios - Inventario</title>
+  <style>
+    :root {
+      --primary-color: #d4a762;
+      --secondary-color: #f8f1e5;
+      --accent-color: #ffffff;
+      --text-color: #333;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      min-height: 100vh;
+      background-color: var(--secondary-color);
+      color: var(--text-color);
+    }
+    /* ===== MENÚ LATERAL ===== */
+    .sidebar {
+      background-color: var(--primary-color);
+      color: white;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+    }
+    .logo {
+      font-size: 1.7rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+      padding-bottom: 1rem;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.75rem 1rem;
+      margin: 0.3rem 0;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+    .nav-item:hover {
+      background-color: rgba(255, 255, 255, 0.15);
+    }
+    .nav-item span {
+      font-size: 1rem;
+    }
+    .logout-btn {
+      margin-top: auto;
+      background-color: #c47a3a;
+      color: white;
+      text-align: center;
+      padding: 0.8rem 1rem;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+    .logout-btn:hover {
+      background-color: #a96a32;
+    }
+    /* ===== CONTENIDO ===== */
+    .main-content {
+      padding: 2rem;
+    }
+    .module-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+    .module-header h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+    .btn-primary {
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+    .btn-primary:hover {
+      background-color: #bb8e45;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: var(--accent-color);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.06);
+    }
+    th, td {
+      padding: 1rem;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+    }
+    th {
+      background-color: #f5f5f5;
+      font-weight: 600;
+    }
+    tr:hover {
+      background-color: #f9f9f9;
+    }
+    .product-img {
+      width: 50px;
+      height: 50px;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+    .actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .btn-action {
+      padding: 0.4rem 0.8rem;
+      border-radius: 5px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-edit {
+      background-color: #e0e0e0;
+    }
+    .btn-delete {
+      background-color: #ffebee;
+      color: #d32f2f;
+    }
+    /* ===== MODAL ===== */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 999;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: rgba(0,0,0,0.4);
+    }
+    .modal-content {
+      background-color: #fff;
+      margin: 5% auto;
+      padding: 20px;
+      border-radius: 8px;
+      width: 90%;
+      max-width: 800px;
+    }
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 0.5rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    .form-group img-preview {
+      margin-top: 0.5rem;
+      width: 100px;
+      height: 100px;
+      border-radius: 8px;
+      object-fit: cover;
+      display: none;
+    }
+    .modal-buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    .btn-cancel {
+      background-color: #e0e0e0;
+    }
+    @media (max-width: 768px) {
+      body {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 1rem;
+      }
+      .logo {
+        display: none;
+      }
+      .nav-item {
+        flex: 1;
+        justify-content: center;
+      }
+      .logout-btn {
+        display: none;
+      }
+      .product-img {
+        width: 40px;
+        height: 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ===== MENÚ LATERAL (sin foto de perfil) ===== -->
+  <div class="sidebar">
+    <div class="logo">PAN DE DIOS</div>
+    <div class="nav-item" onclick="location.href='dashboard.html'"><i class="fas fa-chart-bar"></i> Dashboard</div>
+    <div class="nav-item" onclick="location.href='empleados.html'"><i class="fas fa-user"></i> Empleados</div>
+    <div class="nav-item" onclick="location.href='clientes.html'"><i class="fas fa-users"></i> Clientes</div>
+    <div class="nav-item" onclick="location.href='inventario.html'"><i class="fas fa-box-open"></i> Inventario</div>
+    <div class="nav-item" onclick="location.href='pedidos.html'"><i class="fas fa-shopping-cart"></i> Pedidos</div>
+    <div class="nav-item active"><i class="fas fa-dollar-sign"></i> Ventas</div>
+    <div class="logout-btn" onclick="confirmLogout()">Cerrar sesión</div>
+  </div>
+
+  <!-- ===== CONTENIDO PRINCIPAL ===== -->
+  <div class="main-content">
+    <div class="module-header">
+      <h1>Gestión de Inventario</h1>
+      <button class="btn-primary" onclick="openModal()">➕ Nuevo Producto</button>
+    </div>
+
+    <table id="inventario-table">
+      <thead>
+        <tr>
+          <th>Foto</th>
+          <th>ID</th>
+          <th>Nombre del Producto</th>
+          <th>Stock</th>
+          <th>Fecha de Vencimiento</th>
+          <th>Categoría</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Llenado dinámicamente -->
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ===== MODAL REGISTRO/EDICIÓN ===== -->
+  <div id="modal" class="modal">
+    <div class="modal-content">
+      <h2 id="modal-title">Registrar Nuevo Producto</h2>
+      <form id="product-form">
+        <input type="hidden" id="edit-id" />
+        <div class="form-group">
+          <label>Foto del Producto (URL)</label>
+          <input type="url" id="foto" placeholder="https://ejemplo.com/pan.jpg" />
+          <img id="img-preview" class="img-preview" alt="Vista previa" />
+        </div>
+        <div class="form-group">
+          <label>Nombre del Producto</label>
+          <input type="text" id="nombre" placeholder="Ej: Pan de Molde" required />
+        </div>
+        <div class="form-group">
+          <label>Stock</label>
+          <input type="number" id="stock" min="0" placeholder="Cantidad disponible" required />
+        </div>
+        <div class="form-group">
+          <label>Fecha de Vencimiento</label>
+          <input type="date" id="fecha-exp" required />
+        </div>
+        <div class="form-group">
+          <label>Categoría</label>
+          <select id="categoria" required>
+            <option value="">Seleccionar categoría</option>
+            <option value="Panadería">Panadería</option>
+            <option value="Repostería">Repostería</option>
+            <option value="Galletas">Galletas</option>
+            <option value="Bebidas">Bebidas</option>
+            <option value="Snacks">Snacks</option>
+          </select>
+        </div>
+        <div class="modal-buttons">
+          <button type="button" class="btn-cancel" onclick="closeModal()">Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Datos iniciales con fotos (placeholders)
+    let products = [
+      { id: 1, nombre: "Pan de Molde", stock: 45, exp: "2025-04-30", categoria: "Panadería", foto: "https://source.unsplash.com/random/200x200/?bread" },
+      { id: 2, nombre: "Galletas de Mantequilla", stock: 30, exp: "2025-03-15", categoria: "Galletas", foto: "https://source.unsplash.com/random/200x200/?cookies" },
+      { id: 3, nombre: "Torta de Chocolate", stock: 8, exp: "2024-11-25", categoria: "Repostería", foto: "https://source.unsplash.com/random/200x200/?chocolate-cake" }
+    ];
+    let currentId = null;
+
+    function openModal() {
+      document.getElementById('modal-title').textContent = 'Registrar Nuevo Producto';
+      document.getElementById('product-form').reset();
+      document.getElementById('edit-id').value = '';
+      document.getElementById('img-preview').style.display = 'none';
+      currentId = null;
+      document.getElementById('modal').style.display = 'block';
+    }
+
+    function closeModal() {
+      document.getElementById('modal').style.display = 'none';
+    }
+
+    // Vista previa de imagen
+    document.getElementById('foto').addEventListener('input', function () {
+      const url = this.value;
+      const imgPreview = document.getElementById('img-preview');
+      if (url) {
+        imgPreview.src = url;
+        imgPreview.style.display = 'block';
+      } else {
+        imgPreview.style.display = 'none';
+      }
+    });
+
+    // Guardar producto
+    document.getElementById('product-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const id = currentId || Date.now();
+      const nombre = document.getElementById('nombre').value;
+      const stock = parseInt(document.getElementById('stock').value);
+      const exp = document.getElementById('fecha-exp').value;
+      const categoria = document.getElementById('categoria').value;
+      const foto = document.getElementById('foto').value || `https://ui-avatars.com/api/?name=${encodeURIComponent(nombre)}&background=d4a762&color=fff`;
+
+      const product = { id, nombre, stock, exp, categoria, foto };
+
+      if (currentId) {
+        const index = products.findIndex(p => p.id === currentId);
+        if (index !== -1) products[index] = product;
+      } else {
+        products.push(product);
+      }
+
+      renderTable();
+      closeModal();
+    });
+
+    // Renderizar tabla con imagen
+    function renderTable() {
+      const tbody = document.querySelector('#inventario-table tbody');
+      tbody.innerHTML = '';
+      products.forEach(p => {
+        const tr = document.createElement('tr');
+        tr.setAttribute('data-id', p.id);
+        tr.innerHTML = `
+          <td><img src="${p.foto}" alt="${p.nombre}" class="product-img"></td>
+          <td>${String(p.id).padStart(3, '0')}</td>
+          <td>${p.nombre}</td>
+          <td>${p.stock}</td>
+          <td>${p.exp}</td>
+          <td>${p.categoria}</td>
+          <td class="actions">
+            <button class="btn-action btn-edit" onclick="editProduct(${p.id})">✏️</button>
+            <button class="btn-action btn-delete" onclick="deleteProduct(${p.id})">🗑️</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Editar producto
+    function editProduct(id) {
+      const product = products.find(p => p.id === id);
+      if (!product) return;
+
+      document.getElementById('modal-title').textContent = 'Editar Producto';
+      document.getElementById('nombre').value = product.nombre;
+      document.getElementById('stock').value = product.stock;
+      document.getElementById('fecha-exp').value = product.exp;
+      document.getElementById('categoria').value = product.categoria;
+      document.getElementById('foto').value = product.foto;
+
+      const imgPreview = document.getElementById('img-preview');
+      if (product.foto) {
+        imgPreview.src = product.foto;
+        imgPreview.style.display = 'block';
+      } else {
+        imgPreview.style.display = 'none';
+      }
+
+      document.getElementById('edit-id').value = product.id;
+      currentId = id;
+      document.getElementById('modal').style.display = 'block';
+    }
+
+    // Eliminar producto
+    function deleteProduct(id) {
+      if (confirm('¿Estás seguro de que deseas eliminar este producto?')) {
+        products = products.filter(p => p.id !== id);
+        renderTable();
+      }
+    }
+
+    // Cerrar sesión
+    function confirmLogout() {
+      if (confirm('¿Seguro que deseas cerrar sesión?')) {
+        window.location.href = 'index.html';
+      }
+    }
+
+    // Cerrar modal al hacer clic fuera
+    window.onclick = function (event) {
+      const modal = document.getElementById('modal');
+      if (event.target === modal) {
+        closeModal();
+      }
+    };
+
+    // Inicializar tabla
+    document.addEventListener('DOMContentLoaded', renderTable);
+  </script>
+</body>
+</html>

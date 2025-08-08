@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard - Panadería Pan de Dios</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    :root {
+      --primary-color: #d4a762;
+      --secondary-color: #f8f1e5;
+      --accent-color: #ffffff;
+      --text-color: #333;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      min-height: 100vh;
+      background-color: var(--secondary-color);
+      color: var(--text-color);
+    }
+
+    /* ===== MENÚ LATERAL ===== */
+    .sidebar {
+      background-color: var(--primary-color);
+      color: white;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .logo {
+      font-size: 1.7rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+      padding-bottom: 1rem;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.75rem 1rem;
+      margin: 0.3rem 0;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .nav-item:hover {
+      background-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .nav-item i {
+      width: 20px;
+      text-align: center;
+    }
+
+    .nav-item.active {
+      background-color: rgba(255, 255, 255, 0.2);
+      font-weight: 600;
+    }
+
+    /* Botón de cierre de sesión */
+    .logout-btn {
+      margin-top: auto;
+      background-color: #c47a3a;
+      color: white;
+      text-align: center;
+      padding: 0.8rem 1rem;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .logout-btn:hover {
+      background-color: #a96a32;
+    }
+
+    /* ===== CONTENIDO PRINCIPAL ===== */
+    .main-content {
+      padding: 2rem;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .header h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .user-avatar {
+      width: 42px;
+      height: 42px;
+      background-color: #ddd;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      color: #555;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background-color: var(--accent-color);
+      padding: 1.5rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.06);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transition: transform 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+    }
+
+    .card-icon {
+      font-size: 1.8rem;
+      color: var(--primary-color);
+    }
+
+    .card-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      color: #666;
+      margin-bottom: 0.3rem;
+    }
+
+    .card-value {
+      font-size: 1.7rem;
+      font-weight: bold;
+      color: var(--primary-color);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      body {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 1rem;
+      }
+
+      .logo, .logout-btn {
+        display: none;
+      }
+
+      .nav-item {
+        flex: 1;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ===== MENÚ LATERAL ===== -->
+  <div class="sidebar">
+    <div class="logo">PAN DE DIOS</div>
+    <div class="nav-item" onclick="location.href='dashboard.html'"><i class="fas fa-chart-bar"></i> Dashboard</div>
+    <div class="nav-item" onclick="location.href='empleados.html'"><i class="fas fa-user"></i> Empleados</div>
+    <div class="nav-item" onclick="location.href='clientes.html'"><i class="fas fa-users"></i> Clientes</div>
+    <div class="nav-item" onclick="location.href='inventario.html'"><i class="fas fa-box-open"></i> Inventario</div>
+    <div class="nav-item" onclick="location.href='pedidos.html'"><i class="fas fa-shopping-cart"></i> Pedidos</div>
+    <div class="nav-item active"><i class="fas fa-dollar-sign"></i> Ventas</div>
+    <div class="logout-btn" onclick="confirmLogout()">Cerrar sesión</div>
+  </div>
+
+  <!-- ===== CONTENIDO PRINCIPAL ===== -->
+  <div class="main-content">
+    <div class="header">
+      <h1>Bienvenido, Administrador</h1>
+      <div class="user-info">
+        <div class="user-avatar">AD</div>
+        <span>Administrador</span>
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <i class="fas fa-shopping-cart card-icon"></i>
+        <div class="card-info">
+          <div class="card-title">Pedidos Hoy</div>
+          <div class="card-value">24</div>
+        </div>
+      </div>
+      <div class="card">
+        <i class="fas fa-dollar-sign card-icon"></i>
+        <div class="card-info">
+          <div class="card-title">Ventas Hoy</div>
+          <div class="card-value">RD$ 8,450</div>
+        </div>
+      </div>
+      <div class="card">
+        <i class="fas fa-boxes card-icon"></i>
+        <div class="card-info">
+          <div class="card-title">Productos en Stock</div>
+          <div class="card-value">156</div>
+        </div>
+      </div>
+      <div class="card">
+        <i class="fas fa-user-friends card-icon"></i>
+        <div class="card-info">
+          <div class="card-title">Clientes Registrados</div>
+          <div class="card-value">112</div>
+        </div>
+      </div>
+      <div class="card">
+        <i class="fas fa-user card-icon"></i>
+        <div class="card-info">
+          <div class="card-title">Empleados Activos</div>
+          <div class="card-value">5</div>
+        </div>
+      </div>
+      <div class="card">
+        <i class="fas fa-exclamation-triangle card-icon"></i>
+        <div class="card-info">
+          <div class="card-title">Productos por Vencer</div>
+          <div class="card-value">9</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SCRIPTS ===== -->
+  <script>
+    function confirmLogout() {
+      if (confirm('¿Seguro que deseas cerrar sesión?')) {
+        window.location.href = 'index.html';
+      }
+    }
+  </script>
+</body>
+</html>
